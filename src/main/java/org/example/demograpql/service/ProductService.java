@@ -1,9 +1,9 @@
 package org.example.demograpql.service;
 
-
 import lombok.RequiredArgsConstructor;
 import org.example.demograpql.dto.ProductInput;
 import org.example.demograpql.entity.Product;
+import org.example.demograpql.exception.NotFoundException;
 import org.example.demograpql.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,41 +13,44 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProductService {
 
-
     private final ProductRepository productRepository;
+    private final CategoryService categoryService;
 
     public List<Product> findAll() {
-        return (List<Product>) productRepository.findAll();
+        return productRepository.findAll();
     }
 
     public Product findById(Long id) {
-        return productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found: " + id));
+        return productRepository.findById(id).orElseThrow(() -> new NotFoundException("Product", id));
+    }
+
+    public List<Product> findByCategory(Long categoryId) {
+        return productRepository.findByCategoryId(categoryId);
     }
 
     public Product create(ProductInput input) {
-        Product product = Product.builder()
-                .name(input.getName())
-                .description(input.getDescription())
-                .price(input.getPrice())
-                .quantity(input.getQuantity())
-                .build();
-        return productRepository.save(product);
+        return productRepository.save(Product.builder()
+                .name(input.name())
+                .description(input.description())
+                .price(input.price())
+                .stock(input.stock())
+                .category(categoryService.findById(input.categoryId()))
+                .build());
     }
 
     public Product update(Long id, ProductInput input) {
         Product product = findById(id);
-        product.setName(input.getName());
-        product.setDescription(input.getDescription());
-        product.setPrice(input.getPrice());
-        product.setQuantity(input.getQuantity());
+        product.setName(input.name());
+        product.setDescription(input.description());
+        product.setPrice(input.price());
+        product.setStock(input.stock());
+        product.setCategory(categoryService.findById(input.categoryId()));
         return productRepository.save(product);
     }
 
-    public Boolean delete(Long id) {
+    public boolean delete(Long id) {
+        findById(id);
         productRepository.deleteById(id);
         return true;
     }
-
-
 }

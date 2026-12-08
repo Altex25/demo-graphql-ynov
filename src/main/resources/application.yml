@@ -19,6 +19,6 @@ spring:
       enabled: true
       path: /graphiql
     http:
-      path: /api/graphql
+      path: /graphql
 
 
